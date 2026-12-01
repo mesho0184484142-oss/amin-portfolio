@@ -1034,6 +1034,20 @@
 
         let lastTriggerEl = null;
 
+        // Allow only safe modal destinations: http(s) URLs, relative URLs
+        // (starting with /, ./, ../, or with no scheme at all, e.g. '#portfolio'),
+        // and Play Store links (which are https://). Anything else — notably
+        // javascript: and data: — is rejected and the href is left untouched.
+        const isSafeModalHref = (value) => {
+            if (typeof value !== 'string') return false;
+            const href = value.trim();
+            if (href === '') return false;
+            if (href.startsWith('https://') || href.startsWith('http://')) return true;
+            if (href.startsWith('/') || href.startsWith('./') || href.startsWith('../')) return true;
+            if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(href)) return false;
+            return true;
+        };
+
         const openModalFromCard = (card) => {
             lastTriggerEl = card;
 
@@ -1109,7 +1123,10 @@
 
             // Update external CTA link with verified href & appropriate icon
             if (modalLink) {
-                modalLink.setAttribute('href', href);
+                // Never set an unsafe href (javascript:, data:, ...).
+                if (isSafeModalHref(href)) {
+                    modalLink.setAttribute('href', href.trim());
+                }
                 modalLink.setAttribute('rel', 'noopener noreferrer');
 
                 const labelSpan = document.createElement('span');
@@ -1215,7 +1232,11 @@
 
         if (typeChips.length === 0 || !whatsappBtn) return;
 
-        const whatsappNumber = (whatsappBtn.dataset.whatsapp || '201201076502').replace(/\D/g, '');
+        // Validate the WhatsApp number: a data-whatsapp value containing only
+        // non-digits would strip down to '' and build a broken wa.me/?text= link.
+        const DEFAULT_WHATSAPP_NUMBER = '201201076502';
+        const whatsappNumberRaw = (whatsappBtn.dataset.whatsapp || DEFAULT_WHATSAPP_NUMBER).replace(/\D/g, '');
+        const whatsappNumber = whatsappNumberRaw.length >= 10 ? whatsappNumberRaw : DEFAULT_WHATSAPP_NUMBER;
         let userCustomizedPlatforms = false;
         let currentMatchedCardTitle = 'Nova Academy';
         let currentFormattedMessage = '';
