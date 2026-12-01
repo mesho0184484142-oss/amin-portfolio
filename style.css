@@ -79,6 +79,7 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--nav-height, 76px) + 28px);
+    overflow-x: hidden; /* fallback for browsers without overflow-x: clip */
     overflow-x: clip;
     width: 100%;
     background-color: var(--bg-void);
@@ -212,8 +213,8 @@ ul {
 .gold-glow {
     top: -180px;
     right: -140px;
-    width: 680px;
-    height: 680px;
+    width: min(680px, 100%);
+    height: min(680px, 100%);
     background: radial-gradient(
         circle,
         rgba(212, 175, 55, 0.16) 0%,
@@ -225,8 +226,8 @@ ul {
 .blue-glow {
     bottom: -200px;
     left: -160px;
-    width: 740px;
-    height: 740px;
+    width: min(740px, 100%);
+    height: min(740px, 100%);
     background: radial-gradient(
         circle,
         rgba(0, 229, 255, 0.12) 0%,
@@ -262,8 +263,8 @@ ul {
     position: fixed;
     top: 0;
     left: 0;
-    width: 520px;
-    height: 520px;
+    width: min(520px, 100%);
+    height: min(520px, 100%);
     border-radius: 50%;
     background: radial-gradient(
         circle,
@@ -664,11 +665,13 @@ ul {
    -------------------------------------------------------------------------- */
 .hero-section {
     min-height: 100vh;
+    min-height: 100dvh; /* keeps hero height stable as mobile browser chrome shows/hides */
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding-top: calc(var(--nav-height) + clamp(20px, 3.4vh, 46px));
     position: relative;
+    overflow-x: hidden; /* fallback for browsers without overflow-x: clip */
     overflow-x: clip;
 }
 
@@ -992,7 +995,8 @@ ul {
 .hero-3d-stage,
 .profile-showcase {
     position: relative;
-    width: 342px;
+    width: min(342px, 100%);
+    max-width: 100%;
     height: 420px;
     perspective: 1200px;
     transform-style: preserve-3d;
@@ -5820,9 +5824,13 @@ ul {
 }
 
 .close-modal {
-    position: absolute;
+    /* Sticky (not absolute) so the button stays visible while the modal
+       content scrolls underneath it inside .modal-content (overflow-y: auto).
+       The negative bottom margin keeps it from pushing the content down. */
+    position: sticky;
     top: 16px;
     left: 16px;
+    margin-bottom: -40px;
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -6016,7 +6024,9 @@ ul {
 /* --------------------------------------------------------------------------
    13. Scroll Reveal System
    -------------------------------------------------------------------------- */
-.reveal-item {
+/* Hidden state applies only when JS is confirmed running (html.js is added
+   by a tiny inline script in <head>); without JS the content stays visible. */
+html.js .reveal-item {
     opacity: 0;
     transform: translateY(30px) scale(0.975);
     transition:
@@ -6024,7 +6034,7 @@ ul {
         transform 0.72s var(--ease-spring);
 }
 
-:where(.reveal-item).revealed {
+html.js :where(.reveal-item).revealed {
     opacity: 1;
     transform: none;
 }
@@ -6928,6 +6938,65 @@ ul {
     .card--flagship .flagship-gold-holo .device-screen img {
         width: 92px;
         height: 92px;
+    }
+}
+
+@media (max-width: 320px) {
+    .hero-3d-stage,
+    .profile-showcase {
+        width: min(300px, 100%);
+        height: 380px;
+    }
+
+    .hero-text::before {
+        width: 300px;
+        height: 220px;
+    }
+
+    .holo-frame {
+        width: 200px;
+        height: 250px;
+    }
+
+    .compass-halo {
+        width: 260px;
+        height: 260px;
+        top: 130px;
+        margin-top: -130px;
+        margin-left: -130px;
+    }
+
+    .orbital-ring.ring-outer {
+        width: 240px;
+        height: 240px;
+        top: 130px;
+        margin-top: -120px;
+        margin-left: -120px;
+    }
+
+    .orbital-ring.ring-inner {
+        width: 204px;
+        height: 204px;
+        top: 130px;
+        margin-top: -102px;
+        margin-left: -102px;
+    }
+
+    .monolith-pedestal {
+        top: 240px;
+        width: 190px;
+        margin-left: -95px;
+    }
+
+    .gold-glow,
+    .blue-glow,
+    .cursor-glow {
+        width: min(320px, 100%);
+        height: min(320px, 100%);
+    }
+
+    .flagship-scene {
+        height: 200px;
     }
 }
 

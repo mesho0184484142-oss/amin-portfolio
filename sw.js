@@ -44,7 +44,17 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS_TO_CACHE))
+      .then((cache) =>
+        // Cache each asset individually: cache.addAll() is all-or-nothing,
+        // so one failed file (e.g. a large image) must not fail the install.
+        Promise.all(
+          ASSETS_TO_CACHE.map((url) =>
+            cache.add(url).catch((error) => {
+              console.warn('[sw] precache failed, continuing:', url, error);
+            })
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -56,7 +66,9 @@ self.addEventListener('activate', (event) => {
       const keyList = await caches.keys();
       await Promise.all(
         keyList
-          .filter((key) => key !== CACHE_NAME)
+          // Delete only our own outdated caches (amin-portfolio-*). Other
+          // caches on this origin (e.g. sibling projects) must be preserved.
+          .filter((key) => key !== CACHE_NAME && key.startsWith('amin-portfolio-'))
           .map((key) => caches.delete(key))
       );
       await self.clients.claim();
